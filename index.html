@@ -239,9 +239,11 @@
 
 <section id="blind">
   <p class="no">08 / BLIND TASTING</p>
-  <h2>斗茶盲品<span class="en">三泡一起评，摆在一起比</span></h2>
-  <p class="lead">一次评三泡，三个结果放一起看。每泡选茶类、记茶名、打六项审评、填一泡的价格，最后按综合评分和性价比定输赢。</p>
-  <div class="teablock">
+  <h2>斗茶盲品<span class="en">几泡一起评，摆在一起比</span></h2>
+  <p class="lead">先选几泡茶，再一起评。每泡选茶类、记茶名、打四项审评、填一泡的价格，最后按综合评分和性价比定输赢。</p>
+  <p>这场斗几泡？</p>
+  <div class="pick" id="blindCountPick"></div>
+  <div class="teablock" id="blindTea0" style="display:none;">
     <h3>茶一</h3>
     <div class="pick" id="blindKinds0"></div>
     <label>品牌<input type="text" id="blindBrand0" value="不二岩普" /></label>
@@ -250,26 +252,44 @@
     <div id="blindFactors0"></div>
     <svg class="radar" id="blindRadar0" viewBox="0 0 300 300"></svg>
   </div>
-  <div class="teablock">
+  <div class="teablock" id="blindTea1" style="display:none;">
     <h3>茶二</h3>
     <div class="pick" id="blindKinds1"></div>
     <label>品牌<input type="text" id="blindBrand1" value="不二岩普" /></label>
     <label>产品名<input type="text" id="blindProduct1" placeholder="产品名，例如：慧苑坑肉桂" /></label>
-    <label>价格（元/泡）<input type="number" id="blindPrice1" min="0" step="1" placeholder="喝的这泡多少钱，例如 150" /></label>
+    <label>价格（元/泡）<input type="number" id="blindPrice1" min="0" step="1" placeholder="喝的这泡多少钱，例如 200" /></label>
     <div id="blindFactors1"></div>
     <svg class="radar" id="blindRadar1" viewBox="0 0 300 300"></svg>
   </div>
-  <div class="teablock">
+  <div class="teablock" id="blindTea2" style="display:none;">
     <h3>茶三</h3>
     <div class="pick" id="blindKinds2"></div>
     <label>品牌<input type="text" id="blindBrand2" value="不二岩普" /></label>
     <label>产品名<input type="text" id="blindProduct2" placeholder="产品名，例如：正岩肉桂" /></label>
-    <label>价格（元/泡）<input type="number" id="blindPrice2" min="0" step="1" placeholder="喝的这泡多少钱，例如 35" /></label>
+    <label>价格（元/泡）<input type="number" id="blindPrice2" min="0" step="1" placeholder="喝的这泡多少钱，例如 200" /></label>
     <div id="blindFactors2"></div>
     <svg class="radar" id="blindRadar2" viewBox="0 0 300 300"></svg>
   </div>
+  <div class="teablock" id="blindTea3" style="display:none;">
+    <h3>茶四</h3>
+    <div class="pick" id="blindKinds3"></div>
+    <label>品牌<input type="text" id="blindBrand3" value="不二岩普" /></label>
+    <label>产品名<input type="text" id="blindProduct3" placeholder="产品名，例如：慧苑坑老丛" /></label>
+    <label>价格（元/泡）<input type="number" id="blindPrice3" min="0" step="1" placeholder="喝的这泡多少钱，例如 200" /></label>
+    <div id="blindFactors3"></div>
+    <svg class="radar" id="blindRadar3" viewBox="0 0 300 300"></svg>
+  </div>
+  <div class="teablock" id="blindTea4" style="display:none;">
+    <h3>茶五</h3>
+    <div class="pick" id="blindKinds4"></div>
+    <label>品牌<input type="text" id="blindBrand4" value="不二岩普" /></label>
+    <label>产品名<input type="text" id="blindProduct4" placeholder="产品名，例如：金交椅肉桂" /></label>
+    <label>价格（元/泡）<input type="number" id="blindPrice4" min="0" step="1" placeholder="喝的这泡多少钱，例如 200" /></label>
+    <div id="blindFactors4"></div>
+    <svg class="radar" id="blindRadar4" viewBox="0 0 300 300"></svg>
+  </div>
   <div class="navbtns"><button type="button" class="next" id="blindGoBtn">出结果 · 定输赢</button></div>
-  <p class="note">输赢算法：性价比 = 综合评分 ÷ 价格 × 100，数字越大越值；品质最高和最值各论各的，同一泡拿下两个就是完胜。</p>
+  <p class="note">四项审评：香气、滋味、耐泡度、岩韵，每项 1–5 分，可点半分。性价比 = 综合评分 ÷ 价格 × 100，数字越大越值；品质最高和最值各论各的，同一泡拿下两个就是完胜。</p>
   <div id="blindResults" style="margin-top:16px;"></div>
   <div class="navbtns" id="blindResultActions" style="display:none;">
     <button type="button" class="prev" id="blindCopyBtn">复制文案</button>
@@ -430,12 +450,16 @@ TONES.forEach(function(t){
 });
 el("toneDesc").textContent = TONES[0].desc;
 
+var BLIND_FACTORS = ["香气","滋味","耐泡度","岩韵"];
 var bteas = [
+  { kind:"肉桂", scores:{} },
+  { kind:"肉桂", scores:{} },
   { kind:"肉桂", scores:{} },
   { kind:"肉桂", scores:{} },
   { kind:"肉桂", scores:{} }
 ];
-FACTORS.forEach(function(f){ bteas.forEach(function(t){ t.scores[f] = 0; }); });
+var blindCount = 0;
+BLIND_FACTORS.forEach(function(f){ bteas.forEach(function(t){ t.scores[f] = 0; }); });
 var blindLastText = "";
 function blindTeaName(i){
   var p = el("blindProduct" + i).value.trim();
@@ -444,8 +468,8 @@ function blindTeaName(i){
   return (b? b + " · ": "") + bteas[i].kind;
 }
 function blindAvg(t){
-  var rt = FACTORS.reduce(function(a, f){ return a + (t.scores[f] || 0);}, 0);
-  return { rt: rt, avg: rt / 30 * 5 };
+  var rt = BLIND_FACTORS.reduce(function(a, f){ return a + (t.scores[f] || 0);}, 0);
+  return { rt: rt, avg: rt / 20 * 5 };
 }
 function blindPrice(i){
   var v = parseFloat(el("blindPrice" + i).value);
@@ -454,6 +478,20 @@ function blindPrice(i){
 function blindValue(avg, price){
   return price === null ? null : avg / price * 100;
 }
+function setBlindCount(n){
+  blindCount = n;
+  document.querySelectorAll("#blindCountPick button").forEach(function(b){ b.classList.toggle("on", +b.dataset.count === n); });
+  for(var i = 0; i < 5; i++){ el("blindTea" + i).style.display = i < n ? "block" : "none"; }
+}
+(function(){
+  var pick = el("blindCountPick");
+  [2,3,4,5].forEach(function(n){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = n + "泡"; b.dataset.count = n;
+    b.addEventListener("click", function(){ setBlindCount(n); });
+    pick.appendChild(b);
+  });
+})();
 function buildBlindTea(i){
   var kindsBox = el("blindKinds" + i);
   KINDS.forEach(function(k){
@@ -467,7 +505,7 @@ function buildBlindTea(i){
     kindsBox.appendChild(b);
   });
   var facBox = el("blindFactors" + i);
-  FACTORS.forEach(function(f){
+  BLIND_FACTORS.forEach(function(f){
     var box = document.createElement("div");
     box.className = "dim";
     var h = document.createElement("h3");
@@ -483,7 +521,7 @@ function buildBlindTea(i){
           bteas[i].scores[f] = val / 2;
           sc.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === b); });
           box.querySelector(".dimscore").textContent = (val / 2) + " 分";
-          drawRadar(el("blindRadar" + i), FACTORS.map(function(x){ return bteas[i].scores[x]; }), FACTORS);
+          drawRadar(el("blindRadar" + i), BLIND_FACTORS.map(function(x){ return bteas[i].scores[x]; }), BLIND_FACTORS);
         });
         sc.appendChild(b);
       })(v);
@@ -491,53 +529,64 @@ function buildBlindTea(i){
     box.appendChild(sc);
     facBox.appendChild(box);
   });
-  drawRadar(el("blindRadar" + i), FACTORS.map(function(){ return 0;}), FACTORS);
+  drawRadar(el("blindRadar" + i), BLIND_FACTORS.map(function(){ return 0;}), BLIND_FACTORS);
 }
-buildBlindTea(0); buildBlindTea(1); buildBlindTea(2);
+buildBlindTea(0); buildBlindTea(1); buildBlindTea(2); buildBlindTea(3); buildBlindTea(4);
 function renderBlindResults(){
+  var box = el("blindResults");
+  el("blindResultActions").style.display = "none";
+  if(blindCount === 0){
+    box.innerHTML = '<p class="note">先选几泡茶，再出结果。</p>';
+    blindLastText = "";
+    return;
+  }
   var rows = [];
-  for(var i = 0; i < 3; i++){
+  for(var i = 0; i < blindCount; i++){
     var r = blindAvg(bteas[i]), price = blindPrice(i);
     if(r.rt === 0 && price === null) continue;
     rows.push({ name: blindTeaName(i), rt: r.rt, avg: r.avg, price: price, value: blindValue(r.avg, price), scores: bteas[i].scores });
   }
-  var box = el("blindResults");
-  el("blindResultActions").style.display = "none";
   if(rows.length === 0){
     box.innerHTML = '<p class="note">先给至少一泡茶打个分，再出结果。</p>';
     blindLastText = "";
     return;
   }
-  var bestQ = rows[0], bestV = null;
-  rows.forEach(function(x){
-    if(x.avg > bestQ.avg) bestQ = x;
-    if(x.value !== null && (bestV === null || x.value > bestV.value)) bestV = x;
-  });
+  var maxAvg = Math.max.apply(null, rows.map(function(x){ return x.avg; }));
+  var bestQs = rows.filter(function(x){ return x.avg === maxAvg; });
+  var maxV = null;
+  rows.forEach(function(x){ if(x.value !== null && (maxV === null || x.value > maxV)) maxV = x.value; });
+  var bestVs = maxV === null ? [] : rows.filter(function(x){ return x.value === maxV; });
+  function qnames(list){ return list.map(function(x){ return x.name; }).join("、"); }
   var verdict = "";
   if(rows.length === 1){
     verdict = "只评了一泡茶：" + rows[0].name + "。再评一泡，就能斗起来了。";
-  } else if(bestV && bestQ.name === bestV.name){
-    verdict = "斗茶结果：" + bestQ.name + "完胜——品质最高（综合 " + bestQ.avg.toFixed(1) + "/5.0），性价比也最高（" + bestV.value.toFixed(2) + "）。";
-  } else if(bestV){
-    verdict = "斗茶结果：品质最高是" + bestQ.name + "（综合 " + bestQ.avg.toFixed(1) + "/5.0），最值是" + bestV.name + "（性价比 " + bestV.value.toFixed(2) + "）。";
+  } else if(bestQs.length === 1 && bestVs.length === 1 && bestQs[0].name === bestVs[0].name){
+    verdict = "斗茶结果：" + bestQs[0].name + "完胜——品质最高（综合 " + maxAvg.toFixed(1) + "/5.0），性价比也最高（" + maxV.toFixed(2) + "）。";
   } else {
-    verdict = "斗茶结果：品质最高是" + bestQ.name + "（综合 " + bestQ.avg.toFixed(1) + "/5.0）。三泡都没填价格，填了价格才能比性价比。";
+    var parts = [];
+    parts.push(bestQs.length > 1 ? "品质最高并列" + qnames(bestQs) + "（综合 " + maxAvg.toFixed(1) + "/5.0）" : "品质最高是" + bestQs[0].name + "（综合 " + maxAvg.toFixed(1) + "/5.0）");
+    if(bestVs.length){
+      parts.push(bestVs.length > 1 ? "最值并列" + qnames(bestVs) + "（性价比 " + maxV.toFixed(2) + "）" : "最值是" + bestVs[0].name + "（性价比 " + maxV.toFixed(2) + "）");
+    }
+    verdict = "斗茶结果：" + parts.join("，") + "。";
+    if(!bestVs.length) verdict += "都没填价格，填了价格才能比性价比。";
   }
   var html = "";
   html += '<div class="card" style="margin-bottom:12px;"><p class="summary" style="margin-top:0;">' + verdict.replace(/</g, "&lt;") + '</p></div>';
   rows.forEach(function(x){
     var badges = [];
-    if(rows.length > 1 && x.name === bestQ.name && bestV && x.name === bestV.name) badges.push("完胜");
+    var isQ = bestQs.indexOf(x) !== -1, isV = bestVs.indexOf(x) !== -1;
+    if(rows.length > 1 && isQ && isV && bestQs.length === 1 && bestVs.length === 1) badges.push("完胜");
     else {
-      if(rows.length > 1 && x.name === bestQ.name) badges.push("品质最高");
-      if(bestV && x.name === bestV.name) badges.push("最值");
+      if(rows.length > 1 && isQ) badges.push(bestQs.length > 1 ? "品质最高（并列）" : "品质最高");
+      if(isV) badges.push(bestVs.length > 1 ? "最值（并列）" : "最值");
     }
-    var scores = FACTORS.map(function(f){ return f + " " + (x.scores[f] || 0); }).join(" · ");
+    var scores = BLIND_FACTORS.map(function(f){ return f + " " + (x.scores[f] || 0); }).join(" · ");
     html += '<div class="card" style="margin-bottom:12px;">';
     html += '<p class="kicker" style="margin-top:0;">不二岩普 · 斗茶盲品</p>';
     html += '<h3 class="teaname">' + x.name.replace(/</g, "&lt;") + '</h3>';
     if(badges.length) html += '<p class="tags">' + badges.join(" · ") + '</p>';
-    html += '<p class="meta">综合评分 ' + x.avg.toFixed(1) + ' / 5.0　六项审评 ' + x.rt + ' / 30</p>';
+    html += '<p class="meta">综合评分 ' + x.avg.toFixed(1) + ' / 5.0　四项审评 ' + x.rt + ' / 20</p>';
     html += '<p class="meta">' + scores + '</p>';
     html += '<p class="meta">价格 ' + (x.price === null ? "未填" : "¥" + x.price + " / 泡") + '　性价比 ' + (x.value === null ? "—" : x.value.toFixed(2)) + '</p>';
     html += '</div>';
@@ -546,7 +595,7 @@ function renderBlindResults(){
   el("blindResultActions").style.display = "flex";
   var lines = [verdict];
   rows.forEach(function(x){
-    lines.push(x.name + "：综合 " + x.avg.toFixed(1) + "/5.0，六项审评 " + x.rt + "/30，价格 " + (x.price === null ? "未填" : "¥" + x.price + "/泡") + "，性价比 " + (x.value === null ? "—" : x.value.toFixed(2)) + "。");
+    lines.push(x.name + "：综合 " + x.avg.toFixed(1) + "/5.0，四项审评 " + x.rt + "/20，价格 " + (x.price === null ? "未填" : "¥" + x.price + "/泡") + "，性价比 " + (x.value === null ? "—" : x.value.toFixed(2)) + "。");
   });
   blindLastText = lines.join("\n");
 }
